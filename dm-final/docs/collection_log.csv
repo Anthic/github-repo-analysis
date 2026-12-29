@@ -1,0 +1,5 @@
+session_id,date,start_time,end_time,collector,source,script_version,records_collected,notes
+pilot-20261229-112203,2026-12-29,11:22:03,11:24:00,collect.py,GitHub GraphQL API,1.0,25,"batch=pilot; row added by hand from record timestamps because the run was stopped by a time limit; HTTP 502 on large requests; seed=20261229; times UTC+6"
+pilot-20261229-112533,2026-12-29,11:25:33,11:27:39,collect.py,GitHub GraphQL API,1.1,43,batch=pilot; total so far 68/150; seed=20261229; times UTC+6
+pilot-20261229-112740,2026-12-29,11:27:40,11:29:49,collect.py,GitHub GraphQL API,1.1,42,batch=pilot; total so far 110/150; seed=20261229; times UTC+6
+pilot-20261229-112957,2026-12-29,11:29:57,11:31:51,collect.py,GitHub GraphQL API,1.1,40,batch=pilot; total so far 150/150; seed=20261229; times UTC+6
