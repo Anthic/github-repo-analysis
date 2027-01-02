@@ -19,6 +19,6 @@ Proshno: **repository ta mainly ki uddeshye banano?** Link khule README, descrip
 ## Niyom
 - Star, fork, commit shongkha, commit er shomoy, license, test ba CI dekhe label dibe na. Egula model er column.
 - Annotator 1 ar 2 alada bose korbe, shesh howar age keu karo label dekhbe na.
-- AI diye label korano jabe na: rubric manush er agreement (Cohen's kappa) chay.
+- Annotator 1 ar 2 nijera label dibe, AI er sahajjo charai. AI er draft label alada file e ache (`ai_draft_labels.csv`); nijer kaj shesh howar age oita dekhbe na.
 - Shudhu page dekho. Kono repo download ba run korbe na.
 - Protita te 1-2 minute.

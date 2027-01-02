@@ -3,3 +3,14 @@ pilot-20261229-112203,2026-12-29,11:22:03,11:24:00,collect.py,GitHub GraphQL API
 pilot-20261229-112533,2026-12-29,11:25:33,11:27:39,collect.py,GitHub GraphQL API,1.1,43,batch=pilot; total so far 68/150; seed=20261229; times UTC+6
 pilot-20261229-112740,2026-12-29,11:27:40,11:29:49,collect.py,GitHub GraphQL API,1.1,42,batch=pilot; total so far 110/150; seed=20261229; times UTC+6
 pilot-20261229-112957,2026-12-29,11:29:57,11:31:51,collect.py,GitHub GraphQL API,1.1,40,batch=pilot; total so far 150/150; seed=20261229; times UTC+6
+main-20261231-112403,2026-12-31,11:24:03,11:25:34,collect.py,GitHub GraphQL API,2.0,105,batch=main; row added by hand from record timestamps because the run was stopped by the shell; seed=20261229; times UTC+6
+main-20261231-112635,2026-12-31,11:26:35,11:31:28,collect.py,GitHub GraphQL API,2.0,155,"batch=main; row added by hand from record timestamps; two runs stopped by a time limit; total so far 260/1500; seed=20261229; times UTC+6"
+main-20261231-113226,2026-12-31,11:32:26,11:35:07,collect.py,GitHub GraphQL API,2.0,73,batch=main; total so far 333/1500; seed=20261229; times UTC+6
+main-20261231-113507,2026-12-31,11:35:07,11:37:40,collect.py,GitHub GraphQL API,2.0,111,batch=main; total so far 444/1500; seed=20261229; times UTC+6
+main-20261231-113752,2026-12-31,11:37:52,11:40:12,collect.py,GitHub GraphQL API,2.0,155,batch=main; total so far 599/1500; seed=20261229; times UTC+6
+main-20261231-114013,2026-12-31,11:40:13,11:42:23,collect.py,GitHub GraphQL API,2.0,145,batch=main; total so far 744/1500; seed=20261229; times UTC+6
+main-20261231-114224,2026-12-31,11:42:24,11:44:34,collect.py,GitHub GraphQL API,2.0,161,batch=main; total so far 905/1500; seed=20261229; times UTC+6
+main-20261231-114435,2026-12-31,11:44:35,11:46:46,collect.py,GitHub GraphQL API,2.0,150,batch=main; total so far 1055/1500; seed=20261229; times UTC+6
+main-20261231-114647,2026-12-31,11:46:47,11:48:59,collect.py,GitHub GraphQL API,2.0,151,batch=main; total so far 1206/1500; seed=20261229; times UTC+6
+main-20261231-114900,2026-12-31,11:49:00,11:51:12,collect.py,GitHub GraphQL API,2.0,152,batch=main; total so far 1358/1500; seed=20261229; times UTC+6
+main-20261231-115120,2026-12-31,11:51:20,11:53:27,collect.py,GitHub GraphQL API,2.0,142,batch=main; total so far 1500/1500; seed=20261229; times UTC+6

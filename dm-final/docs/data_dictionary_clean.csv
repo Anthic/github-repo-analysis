@@ -1,0 +1,34 @@
+column,type,unit_or_code,range_or_values,missing,missing_value_code,meaning
+record_id,identifier,,R0001-R1500,0,no missing,Row ID
+size_kb,numeric,KB,0 to 2.03269e+06,0,no missing,Repository size on GitHub
+commit_count,numeric,count,1 to 661,0,no missing,Commits on the default branch
+language_count,numeric,count,0 to 27,0,no missing,Programming languages detected
+root_entries,numeric,count,0 to 131,0,no missing,Files and folders in the top level
+readme_words,numeric,words,0 to 18123,10,empty: README in an unread format,Words in the README
+description_words,numeric,words,0 to 60,0,no missing,Words in the repository description
+stars,numeric,count,0 to 83,0,no missing,Stars
+forks,numeric,count,0 to 31,0,no missing,Forks
+issues_total,numeric,count,0 to 110,0,no missing,Open and closed issues
+pull_requests,numeric,count,0 to 50,0,no missing,"Pull requests, any state"
+branches,numeric,count,1 to 37,0,no missing,Branches
+topics,numeric,count,0 to 17,0,no missing,Topics set by the owner
+distinct_authors_fetched,numeric,count,1 to 26,0,no missing,Distinct linked authors in the fetched commits; all unlinked authors count as one
+owner_public_repos,numeric,count,1 to 634,0,no missing,"Owner's public, non-fork repositories"
+owner_followers,numeric,count,0 to 1868,0,no missing,Owner's followers
+account_age_years,numeric,years,0.01 to 16.91,0,no missing,Years from owner account creation to collection
+active_days,numeric,days,0 to 4570,0,no missing,Whole days from creation to last push; 0 if negative
+main_language_group,nominal,,C++; CSS; HTML; Java; JavaScript; Jupyter Notebook; PHP; Python; TypeScript; none; other,0,no missing,"Main language: nine most common, other, none"
+license_group,nominal,,MIT; none; other,0,no missing,"MIT, other, none"
+has_readme,binary,"0 = no, 1 = yes",0 to 1,0,no missing,README in the top level
+has_description,binary,"0 = no, 1 = yes",0 to 1,0,no missing,Description set
+has_homepage,binary,"0 = no, 1 = yes",0 to 1,0,no missing,Homepage link set
+has_ci,binary,"0 = no, 1 = yes",0 to 1,0,no missing,GitHub Actions workflow present
+has_tests,binary,"0 = no, 1 = yes",0 to 1,0,no missing,Test folder in the top level
+readme_level,ordinal,,long; medium; none; short,10,empty: README in an unread format,"README words: none 0, short 1-50, medium 51-300, long over 300"
+night_commit_share,numeric,"share, 0 to 1",0 to 1,590,empty: owner has under 20 commits,Share of owner commits from 00:00 to 03:59 local time
+weekend_commit_share,numeric,"share, 0 to 1",0 to 1,590,empty: owner has under 20 commits,Share of owner commits on Friday and Saturday
+office_hour_share,numeric,"share, 0 to 1",0 to 1,590,empty: owner has under 20 commits,Share of owner commits from 10:00 to 17:59 local time
+main_time_block,nominal,,afternoon; evening; morning; night,590,empty: owner has under 20 commits,"Six-hour block with most owner commits: night 0-5, morning 6-11, afternoon 12-17, evening 18-23"
+repo_purpose,nominal,,CANNOT_TELL; ENGINEERED; LEARNING; SHOWCASE_OTHER,0,no missing,Main purpose of the repository; see annotation guide
+label_confidence,ordinal,,sure; unsure,0,no missing,"sure or unsure, as marked by the AI draft"
+label_source,nominal,,ai_draft_member_reviewed,0,no missing,How the label was made

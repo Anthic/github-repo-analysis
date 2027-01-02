@@ -1,1 +1,6 @@
 date,protocol_section,planned,actual,reason,approved_by
+2026-12-31,Collection order,Finish pilot labelling and revise the guide before full collection,Full collection run before pilot labelling,Group asked for all raw data first; labelling does not change which repositories are sampled,
+2026-12-31,Work rhythm,Measure rhythm inside each sampled repository,Also collect commit times across up to 20 of the owner's repositories,"Pilot: median 3 commits per repository, too few for a share of night work",
+2026-12-31,Pilot data,Pilot kept separate,"The 150 pilot repositories are included in the 1,500 and were fetched again with script 2.0",Same random order and sampling rule; keeps one consistent set of columns,
+2026-12-31,Labelling,Two human annotators label every record or a double-labelled share,"All 1,500 labels drafted by an AI assistant from name, description, README excerpt and file names; no human check yet",Group reported it had no time for hand labelling; teacher permission not yet recorded,
+2026-12-31,Labelling,AI draft labels checked against 150 independently labelled repositories,"Labels frozen as version 1.0 after a group member reported checking them; number checked and changes not recorded, no agreement score yet",Group wanted to move on; sample check sheet label_check_150.xlsx prepared,

@@ -1,0 +1,31 @@
+type,issue,rows,action_and_reason
+duplicate,same repository or owner twice,0,none found
+missing,license,1359,"own category 'none': no licence is information, not an error"
+missing,main_language,349,own category 'none'
+missing,description_words,905,0 words: there is no description; has_description keeps the difference
+missing,"readme_words, no README",482,0 words: there is no README
+missing,"readme_words, README in an unread format",10,left empty; median of training rows inside the pipeline
+inconsistency,last push earlier than creation (likely import or transfer),9,active_days set to 0
+inconsistency,repository older than owner account,1,kept; account age uses the account date only
+noise,size reported as 0 KB,122,kept: GitHub rounds very small repositories down
+noise,commit times stored in UTC (owner commits),3126,"moved to UTC+6; count is commits, not repositories"
+missing,work rhythm: owner has under 20 commits,590,left empty: a share from a few commits is not reliable
+outlier,size_kb,236,kept: real projects; log scale in the linear model
+outlier,commit_count,184,kept: real projects; log scale in the linear model
+outlier,language_count,28,kept: real projects; log scale in the linear model
+outlier,root_entries,70,kept: real projects; log scale in the linear model
+outlier,readme_words,209,kept: real projects; log scale in the linear model
+outlier,description_words,145,kept: real projects; log scale in the linear model
+outlier,stars,157,kept: real projects; log scale in the linear model
+outlier,forks,33,kept: real projects; log scale in the linear model
+outlier,issues_total,23,kept: real projects; log scale in the linear model
+outlier,pull_requests,80,kept: real projects; log scale in the linear model
+outlier,branches,132,kept: real projects; log scale in the linear model
+outlier,topics,125,kept: real projects; log scale in the linear model
+outlier,distinct_authors_fetched,104,kept: real projects; log scale in the linear model
+outlier,owner_public_repos,99,kept: real projects; log scale in the linear model
+outlier,owner_followers,242,kept: real projects; log scale in the linear model
+outlier,account_age_years,26,kept: real projects; log scale in the linear model
+outlier,active_days,305,kept: real projects; log scale in the linear model
+reduction,"readme_bytes, watchers, open/closed issues, tags, releases and others",0,not used: duplicate another column or nearly constant
+label,purpose could not be told,163,"removed from the modelling set, kept in dataset_all.csv"

@@ -1,0 +1,5 @@
+model,train_accuracy,cv_accuracy,test_accuracy,train_macro_f1,cv_macro_f1,test_macro_f1
+majority class,0.687,0.687,0.687,0.271,0.271,0.271
+logistic regression,0.693,0.66,0.59,0.629,0.587,0.521
+decision tree,0.688,0.602,0.567,0.642,0.542,0.507
+random forest,0.94,0.771,0.731,0.924,0.639,0.575

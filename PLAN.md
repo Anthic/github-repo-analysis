@@ -111,17 +111,7 @@ Majority-class (tulona korar jonno), Decision Tree, Random Forest, Logistic Regr
 
 ## 6. Folder
 
-    D:\aiub\
-      PLAN.md              ei file
-      dm-final\
-        data\raw           collect kora original, kokhono edit na
-        data\interim       adha clean
-        data\processed     final + train.csv, test.csv
-        docs               protocol, dictionary, annotation guide, logs
-        src                collect.py, clean.py, eda.ipynb, baselines.py
-        ethics             permission, anonymisation note
-        report             report (max 10 page)
-        slides             presentation
+Puro structure `dm-final/README.md` e ache.
 
 ## 7. Group er kaj bhag (4 jon dhore)
 Protocol form e protita member er contribution detail e likhte bole.

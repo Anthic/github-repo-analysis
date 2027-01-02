@@ -7,19 +7,25 @@ Steps (each one resumes where it stopped):
   detail  fetch repository metadata and recent commit times
 
 Usage:
-  python src/collect.py --batch pilot --target 150
+  python src/collect.py --batch main --target 1500 --seed-draws data/raw/pilot/pilot_draws.jsonl
 Token: GITHUB_API in dm-final/.env. Standard library only.
 No names, emails or README text are written to disk.
 """
 import argparse, base64, csv, datetime as dt, json, os, random, re, sys, time
 import urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-VERSION = "1.1"  # 1.1: smaller user requests (10 -> 3, split on failure); sampling rule unchanged
+VERSION = "2.0"
+# 1.1: smaller user requests (10 -> 3, split on failure); sampling rule unchanged
+# 2.0: adds commit times across the owner's repositories, extra counts, real nulls
+#      for absent values, parallel requests; sampling rule unchanged
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 SEED = 20261229
 COMMIT_CAP = 100
+OWNER_REPO_CAP = 20
+WORKERS = 8
 README_NAMES = ["README.md", "readme.md", "Readme.md", "README.MD", "README", "README.rst", "README.txt"]
 
 
@@ -164,8 +170,10 @@ DETAIL = """query($id:ID!){node(id:$id){...on Repository{
  hasIssuesEnabled issues(states:OPEN){totalCount} pullRequests{totalCount} releases{totalCount}
  licenseInfo{spdxId} primaryLanguage{name}
  languages(first:20,orderBy:{field:SIZE,direction:DESC}){totalCount edges{size node{name}}}
- repositoryTopics(first:20){totalCount}
- owner{id}
+ repositoryTopics(first:20){totalCount} watchers{totalCount} hasWikiEnabled
+ closedIssues:issues(states:CLOSED){totalCount}
+ branches:refs(refPrefix:"refs/heads/"){totalCount} tags:refs(refPrefix:"refs/tags/"){totalCount}
+ owner{id ...on User{followers{totalCount} following{totalCount}}}
  root:object(expression:"HEAD:"){...on Tree{entries{name type}}}
  wf:object(expression:"HEAD:.github/workflows"){...on Tree{entries{name}}}
  %s
@@ -175,12 +183,37 @@ DETAIL = """query($id:ID!){node(id:$id){...on Repository{
                    for i, n in enumerate(README_NAMES)), COMMIT_CAP)
 
 
+OWNER_COMMITS = """query($r:ID!,$o:ID!){node(id:$r){...on Repository{owner{...on User{
+ repositories(first:%d,privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER,orderBy:{field:PUSHED_AT,direction:DESC}){
+  nodes{databaseId defaultBranchRef{target{...on Commit{history(first:100,author:{id:$o}){totalCount nodes{author{date}}}}}}}}}}}}}"""
+
+
+def owner_commits(repo_node, owner_node):
+    """Commit times by the owner across their most recently pushed repositories. None = could not be fetched."""
+    for cap in (OWNER_REPO_CAP, 10, 4):
+        try:
+            d = gql(OWNER_COMMITS % cap, {"r": repo_node, "o": owner_node}, tries=2)
+            nodes = d["node"]["owner"]["repositories"]["nodes"]
+        except (RuntimeError, KeyError, TypeError):
+            continue
+        times = []
+        for n in nodes:
+            h = ((n.get("defaultBranchRef") or {}).get("target") or {}).get("history") or {"nodes": []}
+            times += [{"repo_id": n["databaseId"], "author_date": c["author"]["date"]} for c in h["nodes"]]
+        return {"repos_scanned": len(nodes), "repo_cap": cap, "commits": times}
+    return None
+
+
+def words(t):
+    return len(re.findall(r"\w+", t))
+
+
 def detail(row, batch):
     r = gql(DETAIL, {"id": row["repo_node"]})["node"]
     if not r:
         return None
     readme = next((r[f"r{i}"] for i in range(len(README_NAMES)) if r.get(f"r{i}")), None)
-    text = (readme or {}).get("text") or ""
+    text = (readme or {}).get("text")
     hist = ((r.get("defaultBranchRef") or {}).get("target") or {}).get("history") or {"totalCount": 0, "nodes": []}
     owner = r["owner"]["id"]
     commits, authors = [], set()
@@ -190,7 +223,10 @@ def detail(row, batch):
         commits.append({"author_date": (c.get("author") or {}).get("date"), "committed_date": c["committedDate"],
                         "by": "owner" if uid == owner else ("unlinked" if uid is None else "other"),
                         "parents": c["parents"]["totalCount"]})
-    entries = [e["name"] for e in (r.get("root") or {}).get("entries", [])]
+    root = r.get("root")
+    entries = [e["name"] for e in (root or {}).get("entries", [])]
+    desc = (r["description"] or "").strip()
+    oc = owner_commits(row["repo_node"], owner)
     return {"batch": batch, "draw": row["draw"], "source": "github_graphql_api", "collector": f"collect.py v{VERSION}",
             "collected_at": now(), "repo_id": row["repo_id"], "repo": row["repo"], "url": r["url"],
             "owner_id": row["owner_id"], "owner_created_at": row["owner_created_at"],
@@ -204,52 +240,67 @@ def detail(row, batch):
             "license": (r["licenseInfo"] or {}).get("spdxId"), "main_language": (r["primaryLanguage"] or {}).get("name"),
             "language_count": r["languages"]["totalCount"],
             "languages": {e["node"]["name"]: e["size"] for e in r["languages"]["edges"]},
-            "root_entries": len(entries),
+            "root_entries": len(entries) if root else None,
+            "watchers": r["watchers"]["totalCount"], "has_wiki_enabled": r["hasWikiEnabled"],
+            "closed_issues": r["closedIssues"]["totalCount"],
+            "branches": (r["branches"] or {}).get("totalCount"), "tags": (r["tags"] or {}).get("totalCount"),
+            "owner_followers": (r["owner"].get("followers") or {}).get("totalCount"),
+            "owner_following": (r["owner"].get("following") or {}).get("totalCount"),
+            "description_words": words(desc) if desc else None,
             "has_readme": readme is not None or any(e.lower().startswith("readme") for e in entries),
-            "readme_words": len(re.findall(r"\w+", text)), "readme_bytes": (readme or {}).get("byteSize", 0),
+            "readme_words": words(text) if text is not None else None, "readme_bytes": (readme or {}).get("byteSize"),
             "has_ci": bool((r.get("wf") or {}).get("entries")),
-            "has_tests": any(re.fullmatch(r"(tests?|__tests__|spec|e2e|cypress)", e.lower()) for e in entries),
+            "has_tests": any(re.fullmatch(r"(tests?|__tests__|spec|e2e|cypress)", e.lower()) for e in entries) if root else None,
             "commit_count": hist["totalCount"], "commits_fetched": len(commits),
-            "distinct_authors_fetched": len(authors), "commits": commits}
+            "distinct_authors_fetched": len(authors), "commits": commits,
+            "owner_activity": oc}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--batch", required=True)
     ap.add_argument("--target", type=int, required=True)
-    ap.add_argument("--start-draw", type=int, default=0, help="first position in the random order (use a fresh range per batch)")
+    ap.add_argument("--seed-draws", help="reuse the draws of an earlier batch as the start of this one")
     ap.add_argument("--max-seconds", type=int, default=10 ** 9)
     a = ap.parse_args()
-    t0, started = time.time(), dt.datetime.now(dt.timezone(dt.timedelta(hours=6)))
+    bd = dt.timezone(dt.timedelta(hours=6))
+    t0, started = time.time(), dt.datetime.now(bd)
     out_of_time = lambda: time.time() - t0 > a.max_seconds
-    RAW.mkdir(parents=True, exist_ok=True)
+    folder = RAW / a.batch
+    folder.mkdir(parents=True, exist_ok=True)
     frame = build_frame(RAW / "frame.json", RAW / "frame_partial.json", out_of_time)
     if not frame:
         print("frame unfinished, run again"); return
-    print("frame users:", frame["total_users"], "slices:", len(frame["leaves"]))
-    ps, pr = RAW / f"{a.batch}_draws.jsonl", RAW / f"{a.batch}_repos.jsonl"
+    ps, pr = folder / f"{a.batch}_draws.jsonl", folder / f"{a.batch}_repos.jsonl"
+    if a.seed_draws and not ps.exists():
+        append(ps, load_jsonl(ROOT / a.seed_draws))
     draws, repos = load_jsonl(ps), load_jsonl(pr)
-    done, owners, before = {r["draw"] for r in repos}, {r["owner_id"] for r in repos}, len(repos)
-    failed = {r["draw"] for r in draws if r["status"] == "detail_missing"}
-    while len(repos) < a.target and not out_of_time():
-        todo = [d for d in draws if d["status"] == "selected" and d["draw"] not in done | failed and d["owner_id"] not in owners]
-        if not todo:
-            nxt = max([d["draw"] for d in draws], default=a.start_draw - 1) + 1
-            new = sample_users(frame, list(range(nxt, nxt + 3)))
-            append(ps, new); draws += new
-            time.sleep(0.5); continue
-        rec = detail(todo[0], a.batch)
-        if rec is None:
-            append(ps, [{"draw": todo[0]["draw"], "status": "detail_missing", "sampled_at": now()}]); failed.add(todo[0]["draw"]); continue
-        append(pr, [rec]); repos.append(rec); done.add(rec["draw"]); owners.add(rec["owner_id"])
-        time.sleep(0.2)
-    end = dt.datetime.now(dt.timezone(dt.timedelta(hours=6)))
+    before = len(repos)
+    with ThreadPoolExecutor(WORKERS) as pool:
+        while len(repos) < a.target and not out_of_time():
+            done = {r["draw"] for r in repos} | {d["draw"] for d in draws if d["status"] == "detail_missing"}
+            owners = {r["owner_id"] for r in repos}
+            todo = [d for d in draws if d["status"] == "selected" and d["draw"] not in done and d["owner_id"] not in owners]
+            if len(todo) < WORKERS:
+                nxt = max([d["draw"] for d in draws], default=-1) + 1
+                groups = [list(range(nxt + 3 * i, nxt + 3 * i + 3)) for i in range(WORKERS)]
+                new = [r for g in pool.map(lambda g: sample_users(frame, g), groups) for r in g]
+                append(ps, new); draws += new
+                continue
+            part = todo[:min(2 * WORKERS, a.target - len(repos))]
+            for d, rec in zip(part, pool.map(lambda d: detail(d, a.batch), part)):
+                if rec is None:
+                    miss = {"draw": d["draw"], "status": "detail_missing", "sampled_at": now()}
+                    append(ps, [miss]); draws.append(miss)
+                else:
+                    append(pr, [rec]); repos.append(rec)
+    end = dt.datetime.now(bd)
     if len(repos) > before:
         with (ROOT / "docs" / "collection_log.csv").open("a", newline="", encoding="utf-8") as f:
             csv.writer(f).writerow([f"{a.batch}-{started:%Y%m%d-%H%M%S}", f"{started:%Y-%m-%d}", f"{started:%H:%M:%S}",
                 f"{end:%H:%M:%S}", "collect.py", "GitHub GraphQL API", VERSION, len(repos) - before,
                 f"batch={a.batch}; total so far {len(repos)}/{a.target}; seed={SEED}; times UTC+6"])
-    print(f"{a.batch}: {len(repos)}/{a.target} repos, {len(draws)} users drawn")
+    print(f"{a.batch}: {len(repos)}/{a.target} repos, {len({d['draw'] for d in draws})} users drawn", flush=True)
 
 
 if __name__ == "__main__":

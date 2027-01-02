@@ -1,0 +1,8 @@
+model,rhythm,cv_macro_f1,cv_macro_f1_sd,cv_roc_auc,cv_accuracy,test_macro_f1,test_roc_auc,test_accuracy
+majority class,no,0.271,0.0,0.5,0.687,0.271,0.5,0.687
+logistic regression,no,0.587,0.037,0.82,0.66,0.521,0.784,0.59
+logistic regression,yes,0.571,0.032,0.815,0.651,0.532,0.778,0.593
+decision tree,no,0.542,0.043,0.779,0.602,0.507,0.738,0.567
+decision tree,yes,0.55,0.046,0.768,0.622,0.5,0.714,0.586
+random forest,no,0.639,0.047,0.832,0.771,0.575,0.786,0.731
+random forest,yes,0.624,0.039,0.83,0.767,0.537,0.781,0.716

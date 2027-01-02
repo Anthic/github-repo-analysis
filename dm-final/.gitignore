@@ -7,3 +7,4 @@ __pycache__/
 data/raw/
 *_PRIVATE.csv
 data/interim/labels/
+~$*.xlsx

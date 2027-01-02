@@ -1,0 +1,50 @@
+column,type,unit,empty_means,meaning
+record_id,identifier,,never,"Row ID, R0001 onwards, in collection order"
+batch,provenance,,never,Collection batch
+draw,provenance,,never,Position in the fixed random order of users
+source,provenance,,never,Where the record came from
+collector,provenance,,never,Script and version that collected it
+collected_at,provenance,UTC,never,Time of collection
+repo_id,identifier,,never,GitHub repository ID
+repo,identifier,,never,"owner/name (PRIVATE, not for release)"
+url,identifier,,never,"Repository link (PRIVATE, not for release)"
+owner_id,identifier,,never,"GitHub user ID (PRIVATE, not for release)"
+owner_created_at,datetime,UTC,never,Owner account creation time
+owner_public_repos,numeric,count,never,"Owner's public, non-fork repositories"
+owner_followers,numeric,count,not returned,Owner's followers
+owner_following,numeric,count,not returned,Accounts the owner follows
+created_at,datetime,UTC,never,Repository creation time
+pushed_at,datetime,UTC,no push recorded,Last push time
+size_kb,numeric,KB,not returned,Repository size on GitHub
+stars,numeric,count,never,Stars
+forks,numeric,count,never,Forks
+watchers,numeric,count,never,Watchers
+open_issues,numeric,count,never,Open issues
+closed_issues,numeric,count,never,Closed issues
+pull_requests,numeric,count,never,"Pull requests, any state"
+releases,numeric,count,never,Releases
+branches,numeric,count,not returned,Branches
+tags,numeric,count,not returned,Tags
+topics,numeric,count,never,Topics set by the owner
+commit_count,numeric,count,never,Commits on the default branch
+commits_fetched,numeric,count,never,"Commit times collected, newest first, at most 100"
+distinct_authors_fetched,numeric,count,never,Distinct linked authors in the fetched commits; all unlinked authors count as one
+language_count,numeric,count,never,Programming languages detected
+root_entries,numeric,count,file list not returned,Files and folders in the top level
+readme_words,numeric,words,"no README in a supported name, or text not readable",Words in the README
+readme_bytes,numeric,bytes,no README in a supported name,README size
+description_words,numeric,words,no description,Words in the repository description
+main_language,nominal,,no language detected,Main programming language
+license,nominal,,no licence file detected,SPDX licence ID; NOASSERTION = licence file not recognised
+languages,text,bytes,never,"All languages with bytes, as JSON"
+has_readme,binary,true/false,never,README in the top level
+has_description,binary,true/false,never,Description set
+has_homepage,binary,true/false,never,Homepage link set
+has_ci,binary,true/false,never,GitHub Actions workflow present
+has_tests,binary,true/false,file list not returned,Test folder in the top level
+is_archived,binary,true/false,never,Archived by the owner
+is_template,binary,true/false,never,Marked as a template
+has_issues_enabled,binary,true/false,never,Issues switched on
+has_wiki_enabled,binary,true/false,never,Wiki switched on
+owner_repos_scanned,numeric,count,could not be fetched,"Owner repositories used for owner commit times, at most 20"
+owner_commits_fetched,numeric,count,could not be fetched,"Owner commit times collected, at most 100 per repository"
